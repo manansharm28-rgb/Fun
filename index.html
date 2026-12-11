@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>I’m sorry ♥</title>
+<meta name="claude:search" content="A tiny interactive apology page with hearts. Tap anywhere to release hearts, read a short sorry message, and answer Forgive me with Yes while the No button runs away. Looks like a playful love-note card.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Lora:wght@400;500&display=swap">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#fbe9ec;--ink:#4a2030;--muted:#8a5565;--heart:#d6335a;--card:#fff7f8;--line:#f0cdd4;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){--bg:#26121a;--ink:#fbe6ea;--muted:#d6a3b0;--heart:#ff6b8b;--card:#33191f;--line:#5a2c38;}
+}
+:root[data-theme="dark"]{--bg:#26121a;--ink:#fbe6ea;--muted:#d6a3b0;--heart:#ff6b8b;--card:#33191f;--line:#5a2c38;}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:Lora,Georgia,serif;display:grid;place-items:center;padding:24px;overflow:hidden;-webkit-tap-highlight-color:transparent}
+.card{position:relative;z-index:2;background:var(--card);border:1px solid var(--line);border-radius:18px;max-width:440px;width:100%;padding:40px 30px 34px;text-align:center;box-shadow:0 24px 50px -30px rgba(214,51,90,.55)}
+.big{font-size:84px;line-height:1;color:var(--heart);display:inline-block;animation:beat 1.4s ease-in-out infinite;cursor:pointer;background:none;border:0;padding:0;font-family:inherit}
+@keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.14)}30%{transform:scale(1)}45%{transform:scale(1.08)}}
+h1{font-family:Caveat,"Segoe Script",cursive;font-size:clamp(56px,14vw,76px);margin:6px 0 14px;color:var(--heart);font-weight:600;line-height:1}
+#line{font-size:19px;line-height:1.6;min-height:3.2em;margin:0 0 6px}
+.hint{font-size:13px;color:var(--muted);margin:0 0 22px}
+.row{position:relative;height:56px;display:flex;justify-content:center;gap:14px;align-items:center}
+.row button{font:inherit;font-size:16px;font-weight:500;border-radius:999px;padding:11px 24px;cursor:pointer;border:1px solid var(--heart)}
+#yes{background:var(--heart);color:#fff}
+#no{background:transparent;color:var(--heart);position:relative;transition:transform .18s ease}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.heart{position:fixed;z-index:1;pointer-events:none;color:var(--heart);animation:rise var(--d,2.4s) ease-out forwards;will-change:transform,opacity}
+@keyframes rise{0%{transform:translate(0,0) scale(.4);opacity:1}100%{transform:translate(var(--x,0),-60vh) scale(var(--s,1)) rotate(var(--r,0deg));opacity:0}}
+@media (prefers-reduced-motion:reduce){.big{animation:none}.heart{animation-duration:.01s}}
+</style>
+</head>
+<body>
+<main class="card" id="card">
+  <button class="big" id="bigheart" type="button" aria-label="Tap the heart">♥</button>
+  <h1>I’m sorry</h1>
+  <p id="line">I was wrong, and I feel terrible about it.</p>
+  <p class="hint" id="hint">Tap the heart to hear more</p>
+  <div class="row" id="row">
+    <button id="yes" type="button">Forgive me?</button>
+    <button id="no" type="button">No</button>
+  </div>
+</main>
+<script>
+var lines=[
+  "I was wrong, and I feel terrible about it.",
+  "You mean so much to me, and I never want to hurt you.",
+  "I miss you being happy with me.",
+  "Please give me a chance to make it right.",
+  "I promise to do better. Always."
+];
+var i=0;
+var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function burst(x,y,n){
+  for(var k=0;k<n;k++){
+    var h=document.createElement("span");
+    h.className="heart";h.textContent="♥";
+    h.style.left=(x+(Math.random()*40-20))+"px";
+    h.style.top=(y+(Math.random()*20-10))+"px";
+    h.style.fontSize=(14+Math.random()*28)+"px";
+    h.style.setProperty("--x",(Math.random()*240-120)+"px");
+    h.style.setProperty("--s",(.8+Math.random()*1.2).toFixed(2));
+    h.style.setProperty("--r",(Math.random()*60-30)+"deg");
+    h.style.setProperty("--d",(1.8+Math.random()*1.6).toFixed(2)+"s");
+    document.body.appendChild(h);
+    (function(el){setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el);},3800);})(h);
+  }
+}
+function next(){
+  i=(i+1)%lines.length;
+  document.getElementById("line").textContent=lines[i];
+}
+document.getElementById("bigheart").addEventListener("click",function(e){
+  var r=e.currentTarget.getBoundingClientRect();
+  burst(r.left+r.width/2,r.top+r.height/2,10);
+  next();
+  document.getElementById("hint").textContent="Keep tapping ♥";
+});
+document.body.addEventListener("pointerdown",function(e){
+  if(e.target.closest("button"))return;
+  burst(e.clientX,e.clientY,5);
+});
+
+var no=document.getElementById("no");
+var dodges=0;
+function dodge(){
+  if(done)return;
+  dodges++;
+  var dx=(Math.random()*160-80),dy=(Math.random()*90-45);
+  no.style.transform="translate("+dx+"px,"+dy+"px)";
+  var msgs=["Are you sure?","Please?","I’ll bring snacks","Pretty please ♥","Don’t do this to me"];
+  no.textContent=msgs[(dodges-1)%msgs.length];
+}
+var done=false;
+no.addEventListener("pointerenter",dodge);
+no.addEventListener("click",dodge);
+no.addEventListener("focus",dodge);
+
+document.getElementById("yes").addEventListener("click",function(e){
+  done=true;
+  no.style.display="none";
+  this.disabled=true;
+  this.textContent="Thank you ♥";
+  document.getElementById("line").textContent="You just made my whole day. I love you.";
+  document.getElementById("hint").textContent="";
+  var r=this.getBoundingClientRect();
+  var n=0;
+  var t=setInterval(function(){
+    burst(Math.random()*window.innerWidth,window.innerHeight-20,8);
+    if(++n>12)clearInterval(t);
+  },180);
+  burst(r.left+r.width/2,r.top,24);
+});
+</script>
+</body>
+</html>
